@@ -26,3 +26,6 @@ logs/
 
 # Pesos sueltos en la raíz; models/ permanece versionado
 /*.pt
+
+# Exportaciones ONNX sueltas en la raíz; models/best.onnx sí se versiona
+/*.onnx

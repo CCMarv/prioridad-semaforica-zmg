@@ -47,7 +47,7 @@ Para la prueba OOD se eligen con semilla hasta 100 imágenes de COCO `val2017` q
 | Tamaño | 252 907 541 bytes |
 | MD5 (coincide con el ETag del servidor) | `f4bbac642086de4f52a3fdda2de5fa2c` |
 | SHA-256 | `113a836d90195ee1f884e704da6304dfaaecff1f023f49b6ca93c4aaae470268` |
-| Licencia de las anotaciones | PENDIENTE (verificar en los términos de uso de cocodataset.org) |
+| Licencia de las anotaciones | CC BY 4.0, según los términos de uso de cocodataset.org; aviso de atribución en [`docs/COCO_LICENSE.md`](../docs/COCO_LICENSE.md) |
 | Licencia de las imágenes | La de Flickr de cada imagen; se registra por imagen en `ood_sources.csv` |
 
 Se usa la dirección de S3 «path-style» porque `https://images.cocodataset.org` no presenta un certificado válido para su nombre. Así la descarga se hace cifrada sin recurrir a HTTP.
@@ -56,16 +56,29 @@ Se usa la dirección de S3 «path-style» porque `https://images.cocodataset.org
 
 Todos los comandos se ejecutan desde la raíz del repositorio.
 
+**Opción A: desde las fuentes originales.** Descarga los dos archivos y colócalos donde los espera el script:
+
+```bash
+mkdir -p data/raw/miotcd data/raw/coco
+curl -L -o data/raw/miotcd/MIO-TCD-Localization.tar https://tcd.miovision.com/static/dataset/MIO-TCD-Localization.tar
+tar -xf data/raw/miotcd/MIO-TCD-Localization.tar -C data/raw/miotcd    # crea data/raw/miotcd/MIO-TCD-Localization/
+curl -L -o data/raw/coco/annotations_trainval2017.zip https://s3.amazonaws.com/images.cocodataset.org/annotations/annotations_trainval2017.zip
+```
+
+Compara el SHA-256 de cada archivo con el de las tablas de arriba (`sha256sum` en Linux, `certutil -hashfile <archivo> SHA256` en Windows). El ZIP de COCO se lee sin extraerlo. Después:
+
 ```bash
 python src/prepare_dataset.py              # conjunto completo en data/processed y eval/results/split_metadata.csv
 python src/prepare_dataset.py --limit 100  # prueba corta en data/smoke, sin OOD
 python src/prepare_dataset.py --bundle     # además, data/miotcd_trainval.zip con train y val para Colab
-python src/prepare_dataset.py --package    # además, data/miotcd_subset.zip publicable con su licencia
+python src/prepare_dataset.py --package    # además, data/miotcd_subset.zip publicable con los avisos de licencia de MIO-TCD y COCO
 python src/prepare_dataset.py --download   # baja el subconjunto publicado, sin MIO-TCD completo
 python src/prepare_dataset.py --calibrate  # muestra la calibración de los umbrales de escena y de noche
 ```
 
-**Subconjunto publicado:** PENDIENTE (enlace y SHA-256). El ZIP no incluye las imágenes de COCO, cada una con su propia licencia; `--download` las vuelve a bajar desde las URL de `ood_sources.csv`.
+**Opción B: desde el subconjunto publicado.** `--download` baja el ZIP del subconjunto ya preparado, sin MIO-TCD completo. Enlace y SHA-256: PENDIENTE. El ZIP no incluye las imágenes de COCO, cada una con su propia licencia; `--download` las vuelve a bajar desde las URL de `ood_sources.csv`.
+
+`notebooks/01_exploracion_y_etiquetas.ipynb` necesita la opción A: usa la caché de huellas (`data/processed/cache/fingerprints.npz`), que solo genera la preparación completa y que el subconjunto publicado no incluye.
 
 ## Estructura de salida
 

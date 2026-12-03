@@ -38,6 +38,9 @@ COCO_ZIP = COCO_ROOT / "annotations_trainval2017.zip"
 REVISIONS_CSV = Path("docs/revision_etiquetas.csv")
 BUNDLE_PATH = Path("data/miotcd_trainval.zip")
 PACKAGE_PATH = Path("data/miotcd_subset.zip")
+# Las anotaciones de COCO son CC BY 4.0, que exige atribución en cada copia: el paquete
+# incluye las etiquetas OOD derivadas de ellas y, por eso, también este aviso.
+COCO_LICENSE_FILE = Path("docs/COCO_LICENSE.md")
 # Lado de la miniatura de la huella: basta para reconocer el fondo de una cámara fija
 # e ignora los vehículos pequeños que cambian entre cuadros.
 FINGERPRINT_SIZE = 32
@@ -352,18 +355,25 @@ def apply_revision(labels_by_name, row):
         sys.exit(f"revision_etiquetas.csv: acción desconocida {action!r}")
 
 
-def apply_revisions(labels_by_name, csv_path):
+def apply_revisions(labels_by_name, csv_path, only_present=False):
     """Aplica las correcciones de la revisión manual, antes del sobremuestreo.
 
     `box_index` es la posición de la caja en la conversión original. Por eso se
     cambian clases primero, luego se borra de mayor a menor índice (así un borrado
     no mueve los índices pendientes) y al final se agregan cajas nuevas.
+    Con `only_present` se omiten las imágenes que no están en el subconjunto: la
+    prueba corta no incluye todas las revisadas, y en la corrida completa una imagen
+    ausente sigue siendo un error (un nombre mal escrito en el CSV).
     """
     if not csv_path.is_file():
         print(f"Sin revisiones de etiquetas: no existe {csv_path}")
         return Counter()
     with csv_path.open(newline="", encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f) if r["action"] != "none"]
+    if only_present:
+        kept = [r for r in rows if Path(r["image_name"]).stem in labels_by_name]
+        print(f"Prueba corta: se omiten {len(rows) - len(kept)} revisiones de imágenes ausentes")
+        rows = kept
     order = {"change_class": 0, "delete": 1, "add": 2}
     rows.sort(key=lambda r: (order.get(r["action"], 3), -int(r["box_index"] or 0)))
     for row in rows:
@@ -594,7 +604,8 @@ def make_package(output_dir, metadata_path, package_path=PACKAGE_PATH):
     """ZIP publicable del subconjunto (CC BY-NC-SA 4.0).
 
     Las imágenes de COCO no se incluyen porque cada una tiene su propia licencia de
-    Flickr; `--download` las vuelve a bajar desde su URL en ood_sources.csv.
+    Flickr; `--download` las vuelve a bajar desde su URL en ood_sources.csv. Sus
+    etiquetas sí van, con el aviso de atribución que pide su licencia (CC BY 4.0).
     """
     with zipfile.ZipFile(package_path, "w", zipfile.ZIP_STORED) as archive:
         for split in SPLITS:
@@ -605,6 +616,7 @@ def make_package(output_dir, metadata_path, package_path=PACKAGE_PATH):
             archive.write(output_dir / name, name)
         archive.write(metadata_path, "split_metadata.csv")
         archive.write(DATA_LICENSE_FILE, DATA_LICENSE_FILE.name)
+        archive.write(COCO_LICENSE_FILE, COCO_LICENSE_FILE.name)
     print(f"Paquete: {package_path} ({package_path.stat().st_size} bytes), "
           f"SHA-256 {sha256(package_path)}")
 
@@ -701,7 +713,7 @@ def main():
         pool, split_sizes = limit_pool(pool, args.limit, SEED)
     info = build_splits(pool, image_dir, split_sizes)
     labels, discards = map_labels(info, boxes_by_image)
-    revisions = apply_revisions(labels, args.revisions)
+    revisions = apply_revisions(labels, args.revisions, only_present=bool(args.limit))
     rows = write_dataset(args.output_dir, info, labels, image_dir)
     if args.limit:
         print("Prueba corta: se omite el conjunto OOD.")

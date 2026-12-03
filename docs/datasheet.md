@@ -6,8 +6,8 @@ Este documento describe el conjunto con el que se entrena y evalúa el detector 
 
 - **Fuente principal:** MIOvision Traffic Camera Dataset (MIO-TCD), parte *Localization*. Se usan solo las imágenes de `gt_train.csv` (110 000 imágenes y 351 549 cajas), porque las etiquetas del test oficial no son públicas. La URL, la fecha de descarga, el tamaño y el SHA-256 del archivo están en [`data/README.md`](../data/README.md).
 - **Licencia:** CC BY-NC-SA 4.0. Las condiciones y la cita requerida están en [`MIO-TCD_LICENSE.md`](MIO-TCD_LICENSE.md). El subconjunto curado que publica este proyecto (selección, mapeo, corrección y partición) se distribuye bajo la misma licencia; el código se rige por la AGPL-3.0.
-- **Conjunto fuera de distribución (OOD):** 100 imágenes de COCO `val2017` (sección 12). La licencia de las anotaciones de COCO está **PENDIENTE** de verificar en los términos de uso de cocodataset.org. Cada imagen conserva su licencia de Flickr.
-- **Subconjunto publicado para reproducir sin descargar MIO-TCD completo:** enlace **PENDIENTE**. El paquete generado localmente pesa 282 313 313 bytes y su SHA-256 es `4e46d72d611dea81e719a083bd7087527d48e81cb8846c5187a82ad78327210e`.
+- **Conjunto fuera de distribución (OOD):** 100 imágenes de COCO `val2017` (sección 12). Según los términos de uso de cocodataset.org, las anotaciones de COCO se distribuyen bajo CC BY 4.0, que exige atribución; el aviso y los cambios hechos están en [`COCO_LICENSE.md`](COCO_LICENSE.md), que también va dentro del paquete publicado. Cada imagen conserva su licencia de Flickr (sección 12).
+- **Subconjunto publicado para reproducir sin descargar MIO-TCD completo:** enlace **PENDIENTE**. El paquete generado localmente pesa 282 314 976 bytes y su SHA-256 es `bd64c4153e8eb98641c8da83aa42b93df74fae016941a4cf64f0bdb0c4a5e7ac`; incluye los avisos de licencia de MIO-TCD y de COCO.
 
 ## 2. Tamaño y clases
 
@@ -47,11 +47,18 @@ Lo que dice la página oficial del dataset (<https://tcd.miovision.com/challenge
 - Fueron seleccionadas «to cover a wide range of challenges».
 - Sobre el etiquetado, solo indica que «each moving object has been carefully identified by nearly 200 persons».
 
-**PENDIENTE**, porque la página no lo dice y la publicación (Luo et al., *IEEE Transactions on Image Processing*, 2018) no se ha consultado:
+Lo que dice el resumen de la publicación (Luo et al., *IEEE Transactions on Image Processing*, 2018, DOI 10.1109/TIP.2018.2848705; resumen consultado en PubMed, PMID 29994117, el 3 de diciembre de 2026):
+
+- MIO-TCD reúne 786 702 imágenes anotadas, tomadas «at different times of the day and different periods of the year by hundreds of traffic surveillance cameras deployed across Canada and the United States».
+- La parte *Localization* tiene 137 743 cuadros completos; la parte de clasificación, 648 959 recortes.
+
+Las dos fuentes no coinciden en el número de cámaras: la página dice «thousands» y el resumen «hundreds». No se encontró una versión de acceso abierto del artículo completo, así que **no están documentados en las fuentes consultadas**:
 
 - el número exacto de cámaras y su ubicación;
 - quiénes etiquetaron, con qué herramienta y con qué instrucciones;
 - el control de calidad de las anotaciones (revisión, acuerdo entre anotadores o tasa de error publicada).
+
+La revisión propia de la sección 9 es la única medida de calidad de las etiquetas con la que cuenta este proyecto.
 
 MIO-TCD no trae identificador de cámara, hora ni clima por imagen. Por eso la partición (sección 8) y los subgrupos (sección 7) se derivan de las propias imágenes.
 
@@ -152,13 +159,13 @@ El OOD de COCO tiene 37 resoluciones distintas en 100 imágenes.
 3. Dos imágenes con similitud de 0.80 o más se unen en el mismo grupo, y los grupos se encadenan con union-find.
 4. Cada grupo completo se asigna a un solo split, con semilla fija. Una comprobación automática verifica que ningún grupo aparece en dos splits.
 
-Se formaron 470 grupos; el mayor tiene 3 136 imágenes y cabe completo en train. El umbral de 0.80 se calibró con 3 000 imágenes de `gt_train` que no entran al subconjunto, así que el split de test no intervino. Umbrales más bajos unirían más cuadros de la misma cámara, pero el encadenamiento formaría un grupo demasiado grande: con imágenes no seleccionadas, a 0.75 el grupo mayor tuvo 4 579 imágenes, dos tercios de train.
+Se formaron 470 grupos; el mayor tiene 3 136 imágenes y cabe completo en train. El umbral de 0.80 se calibró con 3 000 imágenes de `gt_train` que no entran al subconjunto, así que el split de test no intervino. Umbrales más bajos unirían más cuadros de la misma cámara, pero el encadenamiento formaría grupos demasiado grandes para repartirlos entre splits.
 
 **La auditoría.** Para 50 imágenes de test elegidas con semilla se buscó su vecina más parecida en todo train, sin restringir la resolución, y el autor revisó los 50 pares a mano.
 
 - 47 de los 50 pares tienen la misma resolución. Ningún par llega a 0.80 de similitud; la máxima es 0.790.
 - **7 de los 50 pares son de la misma cámara** (14 %; intervalo de confianza del 95 % de Wilson: 7.0 % a 26.2 %).
-- Los 7 son de 720×480, con similitudes de 0.669 a 0.790. La huella no los distingue de los pares de cámaras distintas, cuya mediana es 0.671, así que ningún umbral los separaría.
+- Los 7 son de 720×480, con similitudes de 0.669 a 0.790. La huella no los distingue del resto: la mediana de los 50 pares es 0.671, así que ningún umbral los separaría.
 
 ![Mosaico de la auditoría de fuga](figuras/auditoria_fuga.jpg)
 
@@ -189,7 +196,7 @@ Se eligieron con semilla 25 imágenes de train y val (23 y 2), y el autor las re
 
 ## 11. Privacidad
 
-- Las imágenes son de vía pública y pueden mostrar personas y vehículos. MIO-TCD no indica si se anonimizaron rostros o placas: **PENDIENTE** de verificar en su publicación.
+- Las imágenes son de vía pública y pueden mostrar personas y vehículos. Ni la página oficial ni el resumen de la publicación indican si se anonimizaron rostros o placas (sección 4).
 - El autor revisó a mano todas las imágenes de MIO-TCD que aparecen en las figuras con fotografías: las 25 de la revisión de etiquetas, las 30 del mosaico día/noche y los 50 pares de la auditoría de fuga. En ninguna se distingue un rostro ni se lee una placa; a su juicio, la resolución original de las imágenes (720×480 y 342×228) lo impide. Es una muestra: el resto del subconjunto no se revisó una por una.
 - Por eso las figuras de `docs/figuras/` reproducen esas fotografías sin difuminar. Ya son públicas en la descarga de MIO-TCD, a mayor resolución, y se reproducen bajo su licencia CC BY-NC-SA 4.0, como se explica en [`figuras/README.md`](figuras/README.md). Esa licencia cubre los derechos de autor, no el consentimiento de las personas que aparecen en las fotos.
 - El proyecto no identifica personas: el detector solo produce cajas y clases. Si la demo guarda imágenes o video se documentará con ella: **PENDIENTE**.
