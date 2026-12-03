@@ -29,3 +29,6 @@ logs/
 
 # Exportaciones ONNX sueltas en la raíz; models/best.onnx sí se versiona
 /*.onnx
+
+# ONNX por candidato que exporta src/evaluate.py; solo models/best.onnx se versiona
+models/yolov8*.onnx
