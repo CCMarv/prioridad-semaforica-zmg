@@ -28,7 +28,7 @@ Fuente: `eval/results/<candidato>_training.json`. Antes de entrenar se midió un
 | Subconjunto publicado (`miotcd_subset.zip`) | 282 314 976 bytes |
 | `models/yolov8n.pt` | 6 489 002 bytes |
 | `models/yolov8s.pt` | 22 521 201 bytes |
-| `models/best.onnx` | **PENDIENTE** (lo genera `src/evaluate.py` al elegir el modelo) |
+| `models/best.onnx` (`yolov8n` exportado a ONNX por `src/evaluate.py`) | 12 776 113 bytes |
 
 ## Costo monetario
 

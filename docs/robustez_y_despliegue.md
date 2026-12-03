@@ -4,16 +4,16 @@ Cómo se comporta el modelo elegido fuera de las condiciones ideales y qué hace
 
 ## 1. Latencia antes y después de ONNX
 
-Medida en CPU con `src/evaluate.py`: mediana y percentil 95 de 200 imágenes de val, tras 10 de calentamiento, contando el ciclo completo de predicción (preproceso, red y NMS). Hardware: **PENDIENTE** (`eval/results/hardware.json`).
+Medida en CPU con `src/evaluate.py`: mediana y percentil 95 de 200 imágenes de val, tras 10 de calentamiento, contando el ciclo completo de predicción (preproceso, red y NMS). Hardware (`eval/results/hardware.json`): Intel Core i3-10105F a 3.70 GHz, 8 hilos lógicos (PyTorch usó 4), sin GPU, Windows 11, Python 3.13.12, torch 2.14.1 (CPU), ONNX Runtime 1.32.0 y Ultralytics 8.4.224. Entrada de 640 px.
 
-| Candidato | Formato | Tamaño (MB) | mAP50-95 val | Mediana (ms) | p95 (ms) |
+| Candidato | Formato | Tamaño (MiB) | mAP50-95 val | Mediana (ms) | p95 (ms) |
 |---|---|---:|---:|---:|---:|
-| `yolov8n` | `.pt` | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** |
-| `yolov8n` | ONNX | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** |
-| `yolov8s` | `.pt` | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** |
-| `yolov8s` | ONNX | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** |
+| `yolov8n` | `.pt` | 6.19 | 0.5228 | 41.46 | 58.55 |
+| `yolov8n` | ONNX | 12.18 | 0.5206 | 56.41 | 62.25 |
+| `yolov8s` | `.pt` | 21.48 | 0.5380 | 99.20 | 150.54 |
+| `yolov8s` | ONNX | 42.68 | 0.5372 | 157.37 | 171.93 |
 
-Fuente: `eval/results/comparison.csv`. Regla de selección: entre los ONNX con mediana de 80 ms o menos, gana el de mayor recall promedio de `person` y `bicycle` en val. Ganador y tamaño de entrada: **PENDIENTE**. FPS de la demo con el ganador: **PENDIENTE**.
+Fuente: `eval/results/comparison.csv`. Regla de selección: entre los ONNX con mediana de 80 ms o menos, gana el de mayor recall promedio de `person` y `bicycle` en val. Ganador: `yolov8n` en ONNX, a 640 px: es el único que cumple (mediana de 56.41 ms) y además tiene el mayor recall promedio de `person` y `bicycle` en val (0.615 contra 0.594 de `yolov8s`). No hizo falta bajar el tamaño de entrada. Exportar a ONNX cambió el mAP50-95 de val en 0.0022 (`yolov8n`) y 0.0008 (`yolov8s`). En este equipo, la versión ONNX resultó **más lenta** que la `.pt` en ambos candidatos (56.41 contra 41.46 ms en `yolov8n`); se reporta como se midió. FPS de la demo con el ganador: **PENDIENTE**.
 
 ## 2. Robustez ante imágenes degradadas
 
@@ -34,11 +34,11 @@ Test de MIO-TCD contra 100 imágenes de COCO `val2017` con semáforo (descritas 
 
 | Conjunto | mAP50 | mAP50-95 | Recall macro |
 |---|---:|---:|---:|
-| Test (MIO-TCD) | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** |
-| OOD (COCO) | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** |
-| Diferencia | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** |
+| Test (MIO-TCD, 1 500 imágenes, 6 841 objetos) | 0.666 | 0.453 | 0.602 |
+| OOD (COCO, 100 imágenes, 813 objetos) | 0.097 | 0.050 | 0.156 |
+| Diferencia (test − OOD) | 0.569 | 0.402 | 0.446 |
 
-Advertencia: los pesos base se preentrenaron en COCO (en otra partición), así que esta prueba puede ser optimista, y no valida el desempeño en la ZMG.
+Advertencia: los pesos base se preentrenaron en COCO (en otra partición), así que esta prueba podía resultar optimista; aun así, la caída fue grande. Tampoco valida el desempeño en la ZMG. Ambos conjuntos se evaluaron una sola vez con `best.onnx`, después de elegir el modelo en val (fuente: `eval/results/test_metrics.json` y `eval/results/ood_metrics.json`).
 
 ## 4. Subgrupos
 

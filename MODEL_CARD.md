@@ -8,11 +8,11 @@ Ficha del modelo que usa la demo (`app/demo.py`). Describe para qué sirve, para
 |---|---|
 | Tarea | Detección de objetos (cajas y clase) en imágenes de cámaras de tráfico |
 | Clases | `0 bus`, `1 bicycle`, `2 person`, `3 car` |
-| Arquitectura | YOLOv8 de Ultralytics; candidatos `yolov8n` y `yolov8s`. Ganador: **PENDIENTE** (lo elige `src/evaluate.py` en val) |
+| Arquitectura | YOLOv8 de Ultralytics; candidatos `yolov8n` y `yolov8s`. Ganador: **`yolov8n`** (3.1 M de parámetros), elegido por `src/evaluate.py` en val: es el único con latencia ONNX de 80 ms o menos (mediana de 56.41 ms; `yolov8s`, 157.37 ms) y tiene el mayor recall promedio de `person` y `bicycle` (0.615 contra 0.594). Ver [`eval/results/comparison.csv`](eval/results/comparison.csv) |
 | Pesos de partida | Preentrenados en COCO por Ultralytics |
 | Entrenamiento | 640 px, máximo 50 épocas con `patience=10`, `weight_decay=0.0005`, semilla 42; GPU T4 de Colab. `yolov8n`: 47 épocas (parada temprana), 97.69 min. `yolov8s`: 45 épocas, 103.49 min, **cortado** por el tope de cómputo de Colab (ver sección 7). Mejor época de ambos: la 37, que es la de los pesos de `models/` ([curvas](notebooks/02_curvas_y_comparacion.ipynb)) |
 | Formato de despliegue | ONNX (`models/best.onnx`), en CPU con ONNX Runtime |
-| Tamaño de entrada en despliegue | **PENDIENTE** (640, salvo que la latencia obligue a bajar a 480 o 416, decidido en val) |
+| Tamaño de entrada en despliegue | 640 px. El ganador cumple la latencia a ese tamaño, así que no hizo falta bajar a 480 ni a 416 (decidido en val) |
 | Salida | Cajas con clase y confianza. La demo agrega una prioridad sugerida: `person > bicycle > bus > car` |
 | Versión del código | **PENDIENTE** (commit etiquetado `v1.0-final`) |
 
@@ -40,7 +40,17 @@ Entrenado y evaluado con un subconjunto de MIO-TCD Localization (7 000 imágenes
 
 ## 5. Desempeño
 
-Las métricas de test y OOD están en `eval/results/test_metrics.json` y `eval/results/ood_metrics.json`, y se resumen en el README. La latencia, la robustez y los subgrupos están en [`docs/robustez_y_despliegue.md`](docs/robustez_y_despliegue.md). Resumen: **PENDIENTE**.
+Las métricas de test y OOD están en `eval/results/test_metrics.json` y `eval/results/ood_metrics.json`, y se resumen en el README. La latencia, la robustez y los subgrupos están en [`docs/robustez_y_despliegue.md`](docs/robustez_y_despliegue.md). Resumen de `best.onnx` a 640 px, evaluado una sola vez en cada conjunto:
+
+| Conjunto | mAP50 | mAP50-95 | Precisión macro | Recall macro | Recall `person` | Recall `bicycle` |
+|---|---:|---:|---:|---:|---:|---:|
+| Test (MIO-TCD, 1 500 imágenes) | 0.666 | 0.453 | 0.771 | 0.602 | 0.481 | 0.593 |
+| OOD (COCO, 100 imágenes) | 0.097 | 0.050 | 0.213 | 0.156 | 0.135 | 0.122 |
+
+- **El peatón, la clase más importante para la prioridad, es la que peor se detecta en test:** el modelo encuentra menos de la mitad (recall 0.481; mAP50-95 0.251).
+- **El error dominante es la omisión, no la confusión entre clases.** Con confianza ≥ 0.25, el 37 % de las personas, el 32 % de los autobuses y el 27 % de las bicicletas de test no se detectan, y las clases casi no se confunden entre sí ([matriz de confusión](docs/figuras/confusion_matrix_test.png)).
+- **Fuera de su dominio, el modelo casi no funciona:** en las fotos de COCO, el mAP50-95 cae de 0.453 a 0.050.
+- **Latencia en CPU** (i3-10105F): mediana de 56.41 ms por imagen en ONNX.
 
 ## 6. Sesgos
 
