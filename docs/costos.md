@@ -32,4 +32,4 @@ Fuente: `eval/results/<candidato>_training.json`. Antes de entrenar se midió un
 
 ## Costo monetario
 
-Cómputo pagado: **PENDIENTE** (confirmación del autor). Consumo eléctrico del equipo local: no se midió.
+Cómputo pagado: **0 MXN**. El entrenamiento usó la cuenta gratuita de Colab, sin comprar unidades de cómputo (confirmado por el autor), y todo lo demás corrió en el equipo propio. Consumo eléctrico del equipo local: no se midió.

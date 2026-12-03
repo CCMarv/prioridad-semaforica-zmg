@@ -1,6 +1,6 @@
 # Figuras
 
-Las figuras de esta carpeta las genera `notebooks/01_exploracion_y_etiquetas.ipynb` a partir del conjunto que prepara `src/prepare_dataset.py`.
+Cada figura indica el script o notebook que la genera. Las de exploración salen de `notebooks/01_exploracion_y_etiquetas.ipynb`, a partir del conjunto que prepara `src/prepare_dataset.py`.
 
 | Archivo | Contenido |
 |---|---|
@@ -10,14 +10,18 @@ Las figuras de esta carpeta las genera `notebooks/01_exploracion_y_etiquetas.ipy
 | `tamano_objetos.png` | Tamaño de objeto (pequeño, mediano, grande) por clase y split |
 | `dia_noche_miotcd.jpg` | Mosaico de 30 imágenes de train+val para validar el umbral día/noche |
 | `auditoria_fuga.jpg` | Mosaico de 50 imágenes de test junto a su vecina más parecida de train |
+| `curvas_yolov8n.png`, `curvas_yolov8s.png` | Pérdidas y mAP por época de cada candidato, con la mejor época (`notebooks/02_curvas_y_comparacion.ipynb`) |
+| `confusion_matrix_test.png` | Matriz de confusión normalizada de `best.onnx` en test, con confianza ≥ 0.25 (`src/evaluate.py`) |
+| `robustez_degradaciones.png` | mAP50 y recall de `person` y `bicycle` ante oscuridad, desenfoque y ruido (`eval/robustez.ipynb`) |
+| `oclusion_acierto.png`, `oclusion_falso_positivo.png`, `oclusion_baja_confianza.png` | Sensibilidad por oclusión en tres imágenes de test (`notebooks/03_interpretabilidad.ipynb`) |
 | `revision/` | Las 25 imágenes de train+val revisadas a mano, con sus cajas numeradas (ver `docs/revision_etiquetas.csv`) |
 
 ## Licencia de las figuras con fotografías
 
-`dia_noche_miotcd.jpg`, `auditoria_fuga.jpg` y las imágenes de `revision/` contienen fotografías del **MIOvision Traffic Camera Dataset (MIO-TCD)**, modificadas: reducidas, recortadas en mosaico y con rótulos y cajas dibujados encima. Lo mismo ocurre con las imágenes incrustadas en las salidas de `notebooks/01_exploracion_y_etiquetas.ipynb`.
+`dia_noche_miotcd.jpg`, `auditoria_fuga.jpg`, las tres figuras `oclusion_*.png` y las imágenes de `revision/` contienen fotografías del **MIOvision Traffic Camera Dataset (MIO-TCD)**, modificadas: reducidas, recortadas en mosaico y con rótulos y cajas dibujados encima. Lo mismo ocurre con las imágenes incrustadas en las salidas de `notebooks/01_exploracion_y_etiquetas.ipynb` y `notebooks/03_interpretabilidad.ipynb`.
 
 Como obras derivadas de MIO-TCD, se distribuyen bajo la licencia **CC BY-NC-SA 4.0** (<https://creativecommons.org/licenses/by-nc-sa/4.0/>), no bajo la licencia del código (`LICENSE`, AGPL-3.0). La cita requerida y las condiciones están en [`docs/MIO-TCD_LICENSE.md`](../MIO-TCD_LICENSE.md).
 
-Las gráficas (`.png`) solo contienen estadísticas del conjunto, sin fotografías.
+Las demás gráficas (`.png`) solo contienen estadísticas, sin fotografías.
 
 Las fotografías del conjunto fuera de distribución (COCO) **no** se incluyen en ninguna figura: cada una conserva la licencia de Flickr de su autor, y varias no permiten publicar versiones modificadas. Su mosaico de validación día/noche se genera localmente y no se versiona.
