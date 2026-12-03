@@ -76,7 +76,7 @@ python src/prepare_dataset.py --download   # baja el subconjunto publicado, sin 
 python src/prepare_dataset.py --calibrate  # muestra la calibración de los umbrales de escena y de noche
 ```
 
-**Opción B: desde el subconjunto publicado.** `--download` baja el ZIP del subconjunto ya preparado, sin MIO-TCD completo. Enlace y SHA-256: PENDIENTE. El ZIP no incluye las imágenes de COCO, cada una con su propia licencia; `--download` las vuelve a bajar desde las URL de `ood_sources.csv`.
+**Opción B: desde el subconjunto publicado.** `--download` baja el ZIP del subconjunto ya preparado, sin MIO-TCD completo. Enlace: <https://github.com/CCMarv/prioridad-semaforica-zmg/releases/download/data-v1/miotcd_subset.zip> (Release `data-v1`); SHA-256: `bd64c4153e8eb98641c8da83aa42b93df74fae016941a4cf64f0bdb0c4a5e7ac`. El ZIP no incluye las imágenes de COCO, cada una con su propia licencia; `--download` las vuelve a bajar desde las URL de `ood_sources.csv`.
 
 `notebooks/01_exploracion_y_etiquetas.ipynb` necesita la opción A: usa la caché de huellas (`data/processed/cache/fingerprints.npz`), que solo genera la preparación completa y que el subconjunto publicado no incluye.
 

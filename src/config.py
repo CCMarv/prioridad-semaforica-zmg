@@ -68,9 +68,9 @@ COCO_TO_CLASS = {"bus": "bus", "bicycle": "bicycle", "person": "person", "car": 
 OOD_REQUIRED_CATEGORY = "traffic light"
 OOD_MIN_SIZE = 50
 
-# Subconjunto publicado para reproducir sin MIO-TCD completo; se llena al publicarlo.
-SUBSET_URL = None
-SUBSET_SHA256 = None
+# Subconjunto publicado (Release data-v1 de GitHub) para reproducir sin MIO-TCD completo.
+SUBSET_URL = "https://github.com/CCMarv/prioridad-semaforica-zmg/releases/download/data-v1/miotcd_subset.zip"
+SUBSET_SHA256 = "bd64c4153e8eb98641c8da83aa42b93df74fae016941a4cf64f0bdb0c4a5e7ac"
 
 # Rutas relativas a la raíz del repositorio.
 MIOTCD_ROOT = Path("data/raw")
