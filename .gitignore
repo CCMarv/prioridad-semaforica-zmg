@@ -17,8 +17,9 @@ data/smoke/
 data/*.zip
 data/*.tar
 
-# Corridas y videos
+# Corridas, logs de trabajos largos y videos
 runs/
+logs/
 *.mp4
 *.avi
 *.mov
