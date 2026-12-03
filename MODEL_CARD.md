@@ -61,7 +61,7 @@ Los sesgos de los datos están en la sección 10 del datasheet. Su efecto espera
 - El entrenamiento de `yolov8s` no terminó por sí solo: se cortó en la época 45 de 50 cuando la cuenta gratuita llegó al tope de unidades de cómputo de Colab, y no se reanudó. Su mejor época (la 37) llevaba 8 épocas sin superarse, así que, con `patience` 10, la parada temprana habría llegado en la época 47, a menos que la 46 o la 47 la superaran. Detalle en [`docs/costos.md`](docs/costos.md) y en el notebook 02.
 - La latencia y los FPS dependen del equipo; los medidos corresponden al hardware de `eval/results/hardware.json`.
 
-**Licencias:** el código es AGPL-3.0 (`LICENSE`). Los datos de MIO-TCD son CC BY-NC-SA 4.0 ([`docs/MIO-TCD_LICENSE.md`](docs/MIO-TCD_LICENSE.md)) y las anotaciones de COCO, CC BY 4.0 ([`docs/COCO_LICENSE.md`](docs/COCO_LICENSE.md)). Los pesos derivan de pesos de Ultralytics y de datos no comerciales, así que heredan ambas condiciones.
+**Licencias:** el código es AGPL-3.0 (`LICENSE`). Los datos de MIO-TCD son CC BY-NC-SA 4.0 ([`docs/MIO-TCD_LICENSE.md`](docs/MIO-TCD_LICENSE.md)) y las anotaciones de COCO, CC BY 4.0 ([`docs/COCO_LICENSE.md`](docs/COCO_LICENSE.md)). Los pesos de `models/` (incluido `best.onnx`) derivan de pesos preentrenados de Ultralytics, distribuidos bajo AGPL-3.0, y se entrenaron con MIO-TCD, CC BY-NC-SA 4.0. Por eso se distribuyen bajo AGPL-3.0, solo para uso no comercial y con atribución a MIO-TCD.
 
 ## 8. Mitigaciones implementadas
 
