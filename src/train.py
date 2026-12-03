@@ -2,6 +2,7 @@
 
 Reanuda una corrida cortada desde `weights/last.pt` y omite las que ya tienen
 `done.json`, porque en Colab gratuito la sesión puede cerrarse a medio entrenar.
+Con `--finalize-cut` no entrena: cierra una corrida que se decidió no reanudar.
 Se ejecuta desde la raíz del repositorio.
 """
 
@@ -17,6 +18,7 @@ from pathlib import Path
 import torch
 import ultralytics
 from ultralytics import YOLO
+from ultralytics.utils.torch_utils import strip_optimizer
 
 from config import (
     BATCH, CANDIDATES, EPOCHS, EVAL_RESULTS_DIR, IMAGE_SIZE, MODELS_DIR, PATIENCE,
@@ -24,6 +26,9 @@ from config import (
 )
 
 EVALUATE_SCRIPT = Path("src/evaluate.py")
+# Campos del entorno que --finalize-cut copia de otro _training.json de la misma sesión:
+# la corrida cortada no llegó a registrarlos, y el equipo local no es donde entrenó.
+ENVIRONMENT_KEYS = ["device", "python", "torch", "ultralytics", "commit"]
 
 
 def parse_args():
@@ -42,6 +47,12 @@ def parse_args():
                         help="raíz donde se copian models/ y eval/results/")
     parser.add_argument("--evaluate", action="store_true",
                         help=f"al terminar, ejecuta {EVALUATE_SCRIPT}")
+    parser.add_argument("--finalize-cut", metavar="MOTIVO",
+                        help="no entrena: guarda los artefactos de --model desde su best.pt "
+                             "y declara el corte con este motivo")
+    parser.add_argument("--env-from", type=Path,
+                        help="con --finalize-cut, _training.json de la misma sesión del que "
+                             "se copia el entorno")
     return parser.parse_args()
 
 
@@ -120,17 +131,25 @@ def environment_info(device):
             "ultralytics": ultralytics.__version__, "commit": git_commit()}
 
 
-def save_artifacts(name, run_dir, artifacts_dir, device):
+def save_artifacts(name, run_dir, artifacts_dir, environment, cut_reason=None):
     """Copia pesos y resultados con la estructura del repositorio y marca la corrida como hecha."""
     models_dir, results_dir = artifacts_dir / MODELS_DIR, artifacts_dir / EVAL_RESULTS_DIR
     models_dir.mkdir(parents=True, exist_ok=True)
     results_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(run_dir / "weights" / "best.pt", models_dir / f"{name}.pt")
+    best, weights = run_dir / "weights" / "best.pt", models_dir / f"{name}.pt"
+    if cut_reason:
+        # Ultralytics quita el optimizador solo al terminar normalmente; en una corrida
+        # cortada best.pt lo conserva y pesa varias veces más.
+        strip_optimizer(best, str(weights))
+    else:
+        shutil.copyfile(best, weights)
     shutil.copyfile(run_dir / "results.csv", results_dir / f"{name}_results.csv")
     shutil.copyfile(run_dir / "args.yaml", results_dir / f"{name}_args.yaml")
     minutes, epochs, resumes = training_minutes(run_dir / "results.csv")
-    info = {"candidate": name, **environment_info(device), "minutes": minutes,
+    info = {"candidate": name, **environment, "minutes": minutes,
             "epochs_completed": epochs, "resumes": resumes}
+    if cut_reason:
+        info.update(cut_at_epoch=epochs, cut_reason=cut_reason)
     text = json.dumps(info, indent=2, ensure_ascii=False) + "\n"
     (results_dir / f"{name}_training.json").write_text(text, encoding="utf-8")
     # done.json se escribe al final: solo existe si los artefactos ya se copiaron.
@@ -139,8 +158,34 @@ def save_artifacts(name, run_dir, artifacts_dir, device):
           f"artefactos en {artifacts_dir.resolve()}")
 
 
+def finalize_cut(args):
+    """Cierra una corrida cortada que se decidió no reanudar: nunca abre last.pt."""
+    if not Path("src/config.py").is_file():
+        sys.exit("Ejecuta el script desde la raíz del repositorio.")
+    if not args.model or not args.env_from or not args.env_from.is_file():
+        sys.exit("--finalize-cut requiere --model y un --env-from existente.")
+    run_dir = (args.output_dir / args.model).resolve()
+    if (run_dir / "done.json").is_file():
+        sys.exit(f"{args.model}: ya tiene {run_dir / 'done.json'}; no se repite el cierre.")
+    required = [run_dir / "weights" / "best.pt", run_dir / "results.csv", run_dir / "args.yaml"]
+    missing = [str(path) for path in required if not path.is_file()]
+    if missing:
+        sys.exit("Faltan archivos: " + ", ".join(missing))
+    try:
+        source = json.loads(args.env_from.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        sys.exit(f"{args.env_from} no es un JSON válido.")
+    if not isinstance(source, dict) or any(key not in source for key in ENVIRONMENT_KEYS):
+        sys.exit(f"{args.env_from} no trae los campos {', '.join(ENVIRONMENT_KEYS)}.")
+    environment = {key: source[key] for key in ENVIRONMENT_KEYS}
+    save_artifacts(args.model, run_dir, args.artifacts_dir, environment, args.finalize_cut)
+
+
 def main():
     args = parse_args()
+    if args.finalize_cut:
+        finalize_cut(args)
+        return
     data_yaml = validate_paths(args)
     for name in [args.model] if args.model else CANDIDATES:
         run_dir = (args.output_dir / name).resolve()
@@ -148,7 +193,7 @@ def main():
             print(f"{name}: omitido, ya tiene {run_dir / 'done.json'}")
             continue
         run_dir = train_candidate(name, data_yaml, args)
-        save_artifacts(name, run_dir, args.artifacts_dir, args.device)
+        save_artifacts(name, run_dir, args.artifacts_dir, environment_info(args.device))
     if args.evaluate:
         sys.exit(subprocess.run([sys.executable, str(EVALUATE_SCRIPT)]).returncode)
 

@@ -1,0 +1,13 @@
+{
+  "candidate": "yolov8s",
+  "device": "Tesla T4",
+  "python": "3.13.16",
+  "torch": "2.14.1+cu130",
+  "ultralytics": "8.4.224",
+  "commit": "ea75bdc32a61cb1e3e23c43188db2d897d854725",
+  "minutes": 103.49,
+  "epochs_completed": 45,
+  "resumes": 0,
+  "cut_at_epoch": 45,
+  "cut_reason": "Colab compute unit limit reached during epoch 46; closed at epoch 45 by the author's decision"
+}

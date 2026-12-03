@@ -1,0 +1,11 @@
+{
+  "candidate": "yolov8n",
+  "device": "Tesla T4",
+  "python": "3.13.16",
+  "torch": "2.14.1+cu130",
+  "ultralytics": "8.4.224",
+  "commit": "ea75bdc32a61cb1e3e23c43188db2d897d854725",
+  "minutes": 97.69,
+  "epochs_completed": 47,
+  "resumes": 0
+}
