@@ -15,6 +15,7 @@ Cada figura indica el script o notebook que la genera. Las de exploración salen
 | `robustez_degradaciones.png` | mAP50 y recall de `person` y `bicycle` ante oscuridad, desenfoque y ruido (`eval/robustez.ipynb`) |
 | `oclusion_acierto.png`, `oclusion_falso_positivo.png`, `oclusion_baja_confianza.png` | Sensibilidad por oclusión en tres imágenes de test (`notebooks/03_interpretabilidad.ipynb`) |
 | `errores_test.jpg` | Cinco errores de test con sus etiquetas reales y la caja del error (`notebooks/03_interpretabilidad.ipynb`) |
+| `demo_captura.png` | Captura de pantalla de `app/demo.py` con `best.onnx` sobre el video de la ZMG del video de respaldo, tomada por el autor y recortada a la ventana de la demo |
 | `revision/` | Las 25 imágenes de train+val revisadas a mano, con sus cajas numeradas (ver `docs/revision_etiquetas.csv`) |
 
 ## Licencia de las figuras con fotografías
@@ -22,6 +23,8 @@ Cada figura indica el script o notebook que la genera. Las de exploración salen
 `dia_noche_miotcd.jpg`, `auditoria_fuga.jpg`, las tres figuras `oclusion_*.png`, `errores_test.jpg` y las imágenes de `revision/` contienen fotografías del **MIOvision Traffic Camera Dataset (MIO-TCD)**, modificadas: reducidas, recortadas en mosaico y con rótulos y cajas dibujados encima. Lo mismo ocurre con las imágenes incrustadas en las salidas de `notebooks/01_exploracion_y_etiquetas.ipynb` y `notebooks/03_interpretabilidad.ipynb`.
 
 Como obras derivadas de MIO-TCD, se distribuyen bajo la licencia **CC BY-NC-SA 4.0** (<https://creativecommons.org/licenses/by-nc-sa/4.0/>), no bajo la licencia del código (`LICENSE`, AGPL-3.0). La cita requerida y las condiciones están en [`docs/MIO-TCD_LICENSE.md`](../MIO-TCD_LICENSE.md).
+
+`demo_captura.png` no proviene de MIO-TCD ni de COCO: es un cuadro del video de la ZMG que usa la demo, el mismo que muestra el video de respaldo. El autor revisó ese video y no encontró rostros distinguibles (ver `docs/informe_etico.md`, sección 1).
 
 Las demás gráficas (`.png`) solo contienen estadísticas, sin fotografías.
 
