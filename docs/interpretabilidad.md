@@ -20,12 +20,16 @@ Se eligió porque se explica sin derivadas ni capas internas: tapar y medir. Su 
 
 Candidatos a error en test (confianza 0.25, IoU 0.5), agrupados en omisión, falso positivo y confusión de clase. Sobre las primeras 300 imágenes de test hubo 398 falsos positivos, 291 omisiones y 17 confusiones de clase (`eval/results/error_candidates.csv`). Se eligieron 5 con una regla fija: el falso positivo más confiable, la confusión más confiable de `bus` y la de `person`, y la primera omisión de `person` y de `bicycle`. Las causas son hipótesis a partir de la imagen, no algo medido.
 
+![Cinco errores de test](figuras/errores_test.jpg)
+
+*Los cinco errores, numerados como en la tabla: en verde, las etiquetas reales; en rojo, la caja del error (`notebooks/03_interpretabilidad.ipynb`, última sección).*
+
 | # | Tipo | Imagen | Hipótesis de causa | Mitigación posible |
 |---:|---|---|---|---|
 | 1 | Falso positivo (`car` 0.93) | `00008602` | Auto real cortado por el borde, sin etiqueta: error de anotación, no del modelo | Revisar las etiquetas de los objetos en los bordes; el 4.0 % de error de la revisión de 25 imágenes apunta en la misma dirección |
 | 2 | Confusión `bus` → `car` (0.91) | `00020719` | Autobús visto desde arriba y de espaldas, en una vista cenital poco común; hay pocos autobuses en train | Más ejemplos de autobuses desde ángulos altos; el sobremuestreo de `bus` ya va en esa dirección |
 | 3 | Confusión `person` → `bicycle` (0.85) | `00001139` | Persona etiquetada como peatón que va con una bicicleta: la frontera entre peatón y ciclista es ambigua en la anotación | Definir una regla única para personas con bicicleta; para la prioridad, el costo es bajo, porque ambas clases son vulnerables |
-| 4 | Omisión de `person` | `00000561` | Personas pequeñas sobre la banqueta, junto a vehículos estacionados y en el borde inferior de la imagen | Mayor resolución de entrada para objetos pequeños, a costa de la latencia, o cámaras más cercanas al cruce |
+| 4 | Omisión de `person` | `00000561` | Persona cortada por el borde inferior de la imagen, junto a la marca de fecha: solo se ve una parte del cuerpo | Más ejemplos de objetos cortados por el borde; para la demo, encuadrar la cámara de modo que el cruce peatonal quede lejos de los bordes |
 | 5 | Omisión de `bicycle` | `00009875` | Cruce concurrido con muchas personas y bicicletas pequeñas y superpuestas; las cajas encimadas pueden perderse en la supresión de duplicados (NMS) | Más ejemplos de escenas concurridas; revisar el umbral de IoU de NMS |
 
 ## 4. Límites del análisis

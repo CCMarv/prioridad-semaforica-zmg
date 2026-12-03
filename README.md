@@ -75,18 +75,19 @@ Python 3.13 en CPU. Desde la raíz del repositorio:
 git clone https://github.com/CCMarv/prioridad-semaforica-zmg.git
 cd prioridad-semaforica-zmg
 pip install -r requirements.txt
-python src/prepare_dataset.py --download   # subconjunto publicado (val, test y OOD)
+python src/prepare_dataset.py --download   # subconjunto publicado (train, val, test y OOD)
 python src/evaluate.py                      # ONNX, latencia, selección, test y OOD con los pesos de models/
 ```
 
-El enlace del subconjunto publicado está en `src/config.py` (`SUBSET_URL`). Para reconstruir el conjunto desde MIO-TCD completo, ver [`data/README.md`](data/README.md). Los pesos entrenados están versionados en `models/`. Reentrenar se hace en Colab con GPU T4 mediante [`notebooks/00_entrenamiento_colab.ipynb`](notebooks/00_entrenamiento_colab.ipynb) (`src/train.py`): en CPU tardaría días y sobrescribiría `models/`. Las versiones están fijadas en `requirements.txt` y la semilla es 42.
+El subconjunto se publica como Release `data-v1` del repositorio, y su enlace y su SHA-256 están en `src/config.py` (`SUBSET_URL`, `SUBSET_SHA256`). `--download` se probó desde el Release público el 3 de diciembre de 2026: baja, verifica el SHA-256 y extrae el conjunto en unos 3.5 minutos. Para reconstruir el conjunto desde MIO-TCD completo, ver [`data/README.md`](data/README.md). Los pesos entrenados están versionados en `models/`. Reentrenar se hace en Colab con GPU T4 mediante [`notebooks/00_entrenamiento_colab.ipynb`](notebooks/00_entrenamiento_colab.ipynb) (`src/train.py`): en CPU tardaría días y sobrescribiría `models/`. Las versiones están fijadas en `requirements.txt` y la semilla es 42.
 
 ## 7. Cómo correr la demo
 
 ```bash
-python app/demo.py --source 0                 # cámara web
-python app/demo.py --source ruta/video.mp4    # video
+python app/demo.py --source ruta/video.mp4
 ```
+
+Con `--source 0` usa la cámara web en lugar de un video.
 
 Usa `models/best.onnx` por defecto, corre en CPU y sin internet. La ventana muestra las cajas con clase y confianza, un deslizador de umbral (0.10 a 0.90, inicial 0.35), la prioridad sugerida, el conteo por clase, el estado (`OK`, `BAJA CONFIANZA`, `SIN DETECCIONES`), los FPS y los ms de inferencia. Se sale con `q`. Fallas de la fuente, de lectura o de un cuadro se manejan con mensajes y reintentos, sin cerrar la demo.
 
