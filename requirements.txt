@@ -1,4 +1,4 @@
-# Python target: 3.13.18 (Colab); tested locally on Python 3.13.12 (CPU).
+# Python: trained on 3.13.16 (Colab, see eval/results/*_training.json); tested locally on Python 3.13.12 (CPU).
 --index-url https://download.pytorch.org/whl/cpu
 --extra-index-url https://pypi.org/simple
 
