@@ -1,6 +1,6 @@
 # Robustez y despliegue
 
-Cómo se comporta el modelo elegido fuera de las condiciones ideales y qué hace falta para usarlo: latencia antes y después de exportar a ONNX, robustez ante imágenes degradadas, desempeño por subgrupo, prueba fuera de distribución y riesgos de despliegue. Toda cifra sale de `src/evaluate.py`, `eval/robustez.ipynb` o `eval/auditoria_subgrupos.ipynb`. Lo que aún no tiene una ejecución que lo respalde se marca como **PENDIENTE**.
+Cómo se comporta el modelo elegido fuera de las condiciones ideales y qué hace falta para usarlo: latencia antes y después de exportar a ONNX, robustez ante imágenes degradadas, desempeño por subgrupo, prueba fuera de distribución y riesgos de despliegue. Toda cifra sale de `src/evaluate.py`, `eval/robustez.ipynb` o `eval/auditoria_subgrupos.ipynb`.
 
 ## 1. Latencia antes y después de ONNX
 
@@ -13,20 +13,20 @@ Medida en CPU con `src/evaluate.py`: mediana y percentil 95 de 200 imágenes de 
 | `yolov8s` | `.pt` | 21.48 | 0.5380 | 99.20 | 150.54 |
 | `yolov8s` | ONNX | 42.68 | 0.5372 | 157.37 | 171.93 |
 
-Fuente: `eval/results/comparison.csv`. Regla de selección: entre los ONNX con mediana de 80 ms o menos, gana el de mayor recall promedio de `person` y `bicycle` en val. Ganador: `yolov8n` en ONNX, a 640 px: es el único que cumple (mediana de 56.41 ms) y además tiene el mayor recall promedio de `person` y `bicycle` en val (0.615 contra 0.594 de `yolov8s`). No hizo falta bajar el tamaño de entrada. Exportar a ONNX cambió el mAP50-95 de val en 0.0022 (`yolov8n`) y 0.0008 (`yolov8s`). En este equipo, la versión ONNX resultó **más lenta** que la `.pt` en ambos candidatos (56.41 contra 41.46 ms en `yolov8n`); se reporta como se midió. FPS de la demo con el ganador: **PENDIENTE**.
+Fuente: `eval/results/comparison.csv`. Regla de selección: entre los ONNX con mediana de 80 ms o menos, gana el de mayor recall promedio de `person` y `bicycle` en val. Ganador: `yolov8n` en ONNX, a 640 px: es el único que cumple (mediana de 56.41 ms) y además tiene el mayor recall promedio de `person` y `bicycle` en val (0.615 contra 0.594 de `yolov8s`). No hizo falta bajar el tamaño de entrada. Exportar a ONNX cambió el mAP50-95 de val en 0.0022 (`yolov8n`) y 0.0008 (`yolov8s`). En este equipo, la versión ONNX resultó **más lenta** que la `.pt` en ambos candidatos (56.41 contra 41.46 ms en `yolov8n`); se reporta como se midió. FPS de la demo con el ganador: alrededor de 13 en pantalla, con ligera fluctuación, en un video de 1920×1080 de la ZMG, observados por el autor mientras grababa la pantalla (la grabación también usa CPU).
 
 ## 2. Robustez ante imágenes degradadas
 
-Hasta 300 imágenes de test, con el modelo elegido y sin reajustar nada con estos resultados (`eval/robustez.ipynb`).
+Las primeras 300 imágenes de test por nombre (1 421 objetos: 241 personas y 42 bicicletas), con el modelo elegido y sin reajustar nada con estos resultados (`eval/robustez.ipynb`).
 
 | Condición | mAP50 | mAP50-95 | Recall `person` | Recall `bicycle` |
 |---|---:|---:|---:|---:|
-| Línea base | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** |
-| Oscuridad (brillo × 0.4) | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** |
-| Desenfoque gaussiano (kernel 7) | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** |
-| Ruido gaussiano (sigma 15) | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** |
+| Línea base | 0.692 | 0.479 | 0.515 | 0.690 |
+| Oscuridad (brillo × 0.4) | 0.693 | 0.474 | 0.527 | 0.690 |
+| Desenfoque gaussiano (kernel 7) | 0.658 | 0.454 | 0.544 | 0.690 |
+| Ruido gaussiano (sigma 15) | 0.693 | 0.459 | 0.540 | 0.679 |
 
-Interpretación: **PENDIENTE**.
+Interpretación: ninguna degradación hunde al modelo. La oscuridad y el ruido dejan el mAP50 prácticamente igual (0.693 contra 0.692). El desenfoque es la que más resta: el mAP50 baja a 0.658 y el recall de `car` pasa de 0.750 a 0.700 (`eval/results/robustness.csv`). El recall de `person` sube ligeramente con las tres degradaciones, pero con 241 personas y una sola muestra de imágenes esa diferencia no se distingue del azar. Con 42 bicicletas, el recall de `bicycle` es poco estable. Figura: [`figuras/robustez_degradaciones.png`](figuras/robustez_degradaciones.png).
 
 ## 3. Prueba fuera de distribución (OOD)
 
@@ -42,16 +42,20 @@ Advertencia: los pesos base se preentrenaron en COCO (en otra partición), así 
 
 ## 4. Subgrupos
 
-Métricas de test por iluminación y por resolución de cámara, y recall de `person` y `bicycle` por tamaño de objeto (`eval/auditoria_subgrupos.ipynb`). Los grupos con pocas muestras se marcan.
+Métricas de test por iluminación y por resolución de cámara, (`eval/auditoria_subgrupos.ipynb`; `eval/results/subgroups.csv`). Se marcan con † los grupos con pocas muestras: menos de 200 imágenes o menos de 30 personas o bicicletas.
 
-| Subgrupo | Imágenes | Instancias | mAP50 | Recall `person` | Recall `bicycle` |
-|---|---:|---:|---:|---:|---:|
-| Día | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** |
-| Noche | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** |
-| 720×480 | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** |
-| 342×228 | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** | **PENDIENTE** |
+| Subgrupo | Imágenes | Instancias | mAP50 | mAP50-95 | Recall `person` | Recall `bicycle` |
+|---|---:|---:|---:|---:|---:|---:|
+| Día | 1 342 | 6 460 | 0.667 | 0.454 | 0.485 | 0.593 |
+| Noche † | 158 | 381 | 0.707 | 0.473 | 0.607 (28 personas) | 0.769 (13 bicicletas) |
+| 720×480 | 1 381 | 6 582 | 0.668 | 0.454 | 0.481 | 0.592 |
+| 342×228 † | 119 | 259 | 0.561 | 0.331 | 0.625 (24 personas) | sin bicicletas |
 
-Por tamaño de objeto: **PENDIENTE**. Interpretación: **PENDIENTE**.
+Interpretación:
+
+- **Resolución.** Las cámaras de baja resolución (342×228) rinden peor: mAP50-95 de 0.331 contra 0.454. El grupo es pequeño, pero la diferencia es grande.
+- **Iluminación.** La noche no sale peor que el día (mAP50-95 de 0.473 contra 0.454), pero sus 28 personas y 13 bicicletas no alcanzan para concluir nada sobre las clases vulnerables. El recall de `bus` de noche (0.24) sale de solo 30 autobuses.
+- **Fuera de alcance por tiempo:** el desglose por tamaño de objeto y la comparación por similitud con train.
 
 ## 5. Riesgos de despliegue
 

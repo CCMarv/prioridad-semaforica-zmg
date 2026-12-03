@@ -1,6 +1,6 @@
 # Model card: detector de actores viales para prioridad semafórica
 
-Ficha del modelo que usa la demo (`app/demo.py`). Describe para qué sirve, para qué no, sus sesgos, sus limitaciones y las mitigaciones implementadas. Es el único lugar del repositorio donde viven los usos, los sesgos y las mitigaciones; los demás documentos enlazan aquí. Lo que aún no tiene una ejecución que lo respalde se marca como **PENDIENTE**.
+Ficha del modelo que usa la demo (`app/demo.py`). Describe para qué sirve, para qué no, sus sesgos, sus limitaciones y las mitigaciones implementadas. Es el único lugar del repositorio donde viven los usos, los sesgos y las mitigaciones; los demás documentos enlazan aquí.
 
 ## 1. Detalles del modelo
 
@@ -14,7 +14,7 @@ Ficha del modelo que usa la demo (`app/demo.py`). Describe para qué sirve, para
 | Formato de despliegue | ONNX (`models/best.onnx`), en CPU con ONNX Runtime |
 | Tamaño de entrada en despliegue | 640 px. El ganador cumple la latencia a ese tamaño, así que no hizo falta bajar a 480 ni a 416 (decidido en val) |
 | Salida | Cajas con clase y confianza. La demo agrega una prioridad sugerida: `person > bicycle > bus > car` |
-| Versión del código | **PENDIENTE** (commit etiquetado `v1.0-final`) |
+| Versión del código | La etiqueta `v1.0-final` del repositorio |
 
 ## 2. Uso previsto
 

@@ -1,6 +1,6 @@
 # Costos
 
-Lo que costó entrenar, evaluar y correr el proyecto, solo con cifras medidas. Lo que aún no se mide se marca como **PENDIENTE**.
+Lo que costó entrenar, evaluar y correr el proyecto, solo con cifras medidas.
 
 ## Hardware
 

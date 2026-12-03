@@ -1,6 +1,6 @@
 # Datasheet del conjunto de datos
 
-Este documento describe el conjunto con el que se entrena y evalúa el detector del proyecto: de dónde viene, qué contiene, cómo se partió y qué limitaciones tiene. Todas las cifras se midieron sobre el conjunto preparado por `src/prepare_dataset.py` y se reproducen en `notebooks/01_exploracion_y_etiquetas.ipynb`. Lo que aún no tiene una fuente verificada se marca como **PENDIENTE**.
+Este documento describe el conjunto con el que se entrena y evalúa el detector del proyecto: de dónde viene, qué contiene, cómo se partió y qué limitaciones tiene. Todas las cifras se midieron sobre el conjunto preparado por `src/prepare_dataset.py` y se reproducen en `notebooks/01_exploracion_y_etiquetas.ipynb`.
 
 ## 1. Fuente y licencia
 
@@ -199,7 +199,7 @@ Se eligieron con semilla 25 imágenes de train y val (23 y 2), y el autor las re
 - Las imágenes son de vía pública y pueden mostrar personas y vehículos. Ni la página oficial ni el resumen de la publicación indican si se anonimizaron rostros o placas (sección 4).
 - El autor revisó a mano todas las imágenes de MIO-TCD que aparecen en las figuras con fotografías: las 25 de la revisión de etiquetas, las 30 del mosaico día/noche y los 50 pares de la auditoría de fuga. En ninguna se distingue un rostro ni se lee una placa; a su juicio, la resolución original de las imágenes (720×480 y 342×228) lo impide. Es una muestra: el resto del subconjunto no se revisó una por una.
 - Por eso las figuras de `docs/figuras/` reproducen esas fotografías sin difuminar. Ya son públicas en la descarga de MIO-TCD, a mayor resolución, y se reproducen bajo su licencia CC BY-NC-SA 4.0, como se explica en [`figuras/README.md`](figuras/README.md). Esa licencia cubre los derechos de autor, no el consentimiento de las personas que aparecen en las fotos.
-- El proyecto no identifica personas: el detector solo produce cajas y clases. Si la demo guarda imágenes o video se documentará con ella: **PENDIENTE**.
+- El proyecto no identifica personas: el detector solo produce cajas y clases. La demo no guarda imágenes, video ni detecciones en disco (`app/demo.py`).
 - El conjunto OOD no se incluye en figuras ni en el paquete publicado; sus fotos se descargan desde COCO.
 
 ## 12. Conjunto fuera de distribución (OOD)
