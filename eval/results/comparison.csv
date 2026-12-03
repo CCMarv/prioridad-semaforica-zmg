@@ -1,0 +1,5 @@
+candidate,format,imgsz,size_mb,params,map50_val,map50_95_val,recall_person_val,recall_bicycle_val,priority_recall_val,latency_median_ms,latency_p95_ms,selected
+yolov8n,pt,640,6.19,3138732,0.751,0.5228,0.4591,0.7654,0.6122,41.46,58.55,False
+yolov8n,onnx,640,12.18,3138732,0.7506,0.5206,0.4646,0.7654,0.615,56.41,62.25,True
+yolov8s,pt,640,21.48,11137148,0.7593,0.538,0.4715,0.7284,0.5999,99.2,150.54,False
+yolov8s,onnx,640,42.68,11137148,0.7601,0.5372,0.4615,0.727,0.5943,157.37,171.93,False

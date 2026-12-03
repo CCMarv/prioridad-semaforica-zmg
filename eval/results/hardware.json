@@ -1,0 +1,11 @@
+{
+  "cpu": "Intel Core i3-10105F 3.70GHz",
+  "logical_cores": 8,
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.12",
+  "torch": "2.14.1+cpu",
+  "torch_threads": 4,
+  "onnxruntime": "1.32.0",
+  "ultralytics": "8.4.224",
+  "imgsz": 640
+}
