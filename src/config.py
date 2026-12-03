@@ -34,6 +34,16 @@ IMAGE_SIZE = 640
 DEPLOY_IMAGE_SIZE = 640  # se reduce solo si la latencia en CPU no cumple
 CANDIDATES = ["yolov8n", "yolov8s"]
 
+# Entrenamiento (T3). Pocas épocas con early stopping porque la GPU gratuita de Colab
+# es limitada; weight_decay es la regularización por defecto de Ultralytics, fijada
+# aquí para que quede declarada. Batch 16 es el valor por defecto de Ultralytics, y
+# 2 workers para no saturar la poca CPU de una sesión gratuita de Colab.
+EPOCHS = 50
+PATIENCE = 10
+WEIGHT_DECAY = 0.0005
+BATCH = 16
+WORKERS = 2
+
 # Similitud mínima entre huellas visuales para considerar dos imágenes la misma escena.
 # Calibrado en T1b con imágenes que no entran al subconjunto (nunca con test): en los
 # mosaicos, casi todos los pares por encima de 0.70 parecían de la misma cámara, pero con
