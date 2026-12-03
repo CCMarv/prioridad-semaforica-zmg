@@ -10,7 +10,7 @@ Ficha del modelo que usa la demo (`app/demo.py`). Describe para qué sirve, para
 | Clases | `0 bus`, `1 bicycle`, `2 person`, `3 car` |
 | Arquitectura | YOLOv8 de Ultralytics; candidatos `yolov8n` y `yolov8s`. Ganador: **PENDIENTE** (lo elige `src/evaluate.py` en val) |
 | Pesos de partida | Preentrenados en COCO por Ultralytics |
-| Entrenamiento | 640 px, máximo 50 épocas con `patience=10`, `weight_decay=0.0005`, semilla 42; GPU T4 de Colab. Épocas y minutos: **PENDIENTE** |
+| Entrenamiento | 640 px, máximo 50 épocas con `patience=10`, `weight_decay=0.0005`, semilla 42; GPU T4 de Colab. `yolov8n`: 47 épocas (parada temprana), 97.69 min. `yolov8s`: 45 épocas, 103.49 min, **cortado** por el tope de cómputo de Colab (ver sección 7). Mejor época de ambos: la 37, que es la de los pesos de `models/` ([curvas](notebooks/02_curvas_y_comparacion.ipynb)) |
 | Formato de despliegue | ONNX (`models/best.onnx`), en CPU con ONNX Runtime |
 | Tamaño de entrada en despliegue | **PENDIENTE** (640, salvo que la latencia obligue a bajar a 480 o 416, decidido en val) |
 | Salida | Cajas con clase y confianza. La demo agrega una prioridad sugerida: `person > bicycle > bus > car` |
@@ -58,6 +58,7 @@ Los sesgos de los datos están en la sección 10 del datasheet. Su efecto espera
 - La prueba OOD con COCO no valida el desempeño local, y puede ser optimista porque los pesos base se preentrenaron en COCO (en otra partición).
 - El modelo analiza cada cuadro por separado: no sigue objetos ni acumula evidencia en el tiempo.
 - La revisión propia de etiquetas cubrió solo 25 imágenes (4.0 % con algún error); el proceso de etiquetado original no está documentado.
+- El entrenamiento de `yolov8s` no terminó por sí solo: se cortó en la época 45 de 50 cuando la cuenta gratuita llegó al tope de unidades de cómputo de Colab, y no se reanudó. Su mejor época (la 37) llevaba 8 épocas sin superarse, así que, con `patience` 10, la parada temprana habría llegado en la época 47, a menos que la 46 o la 47 la superaran. Detalle en [`docs/costos.md`](docs/costos.md) y en el notebook 02.
 - La latencia y los FPS dependen del equipo; los medidos corresponden al hardware de `eval/results/hardware.json`.
 
 **Licencias:** el código es AGPL-3.0 (`LICENSE`). Los datos de MIO-TCD son CC BY-NC-SA 4.0 ([`docs/MIO-TCD_LICENSE.md`](docs/MIO-TCD_LICENSE.md)) y las anotaciones de COCO, CC BY 4.0 ([`docs/COCO_LICENSE.md`](docs/COCO_LICENSE.md)). Los pesos derivan de pesos de Ultralytics y de datos no comerciales, así que heredan ambas condiciones.
