@@ -1,0 +1,27 @@
+# Entornos
+.venv/
+venv/
+ENV/
+
+# Cachés de Python y notebooks
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# Datos locales (se descargan con src/prepare_dataset.py)
+data/raw/
+data/processed/
+data/smoke/
+data/*.zip
+data/*.tar
+
+# Corridas y videos
+runs/
+*.mp4
+*.avi
+*.mov
+
+# Pesos sueltos en la raíz; models/ permanece versionado
+/*.pt

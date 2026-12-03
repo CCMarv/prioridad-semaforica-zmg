@@ -1,0 +1,16 @@
+# Python target: 3.13.18 (Colab); tested locally on Python 3.13.12 (CPU).
+--index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://pypi.org/simple
+
+ultralytics==8.4.224
+torch==2.14.1+cpu
+torchvision==0.29.1+cpu
+onnx==1.23.2
+onnxslim==0.1.99
+onnxruntime==1.32.0
+opencv-python==5.1.0.95
+numpy==2.5.5
+pandas==3.1.2
+matplotlib==3.11.2
+pyyaml==6.0.4
+jupyter==1.1.1
