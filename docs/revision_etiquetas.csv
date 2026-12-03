@@ -1,0 +1,26 @@
+image_name,split,has_error,error_type,action,box_index,class_name,x1,y1,x2,y2,note
+00001533.jpg,train,0,,none,,,,,,,
+00005910.jpg,train,0,,none,,,,,,,
+00006346.jpg,train,0,,none,,,,,,,
+00007238.jpg,train,0,,none,,,,,,,
+00007773.jpg,train,0,,none,,,,,,,
+00022078.jpg,train,0,,none,,,,,,,
+00023852.jpg,train,0,,none,,,,,,,
+00026020.jpg,train,0,,none,,,,,,,
+00028247.jpg,train,0,,none,,,,,,,motocicleta sin caja por ser clase ignorada en el mapeo; manchas en y 200 indistinguibles como personas: no se cuentan
+00035650.jpg,train,0,,none,,,,,,,
+00041569.jpg,train,0,,none,,,,,,,
+00051445.jpg,train,1,missing,add,,person,176,165,187,190,persona sin caja junto a la caja 1
+00056135.jpg,train,0,,none,,,,,,,
+00056639.jpg,train,0,,none,,,,,,,
+00057389.jpg,train,0,,none,,,,,,,
+00059531.jpg,train,0,,none,,,,,,,
+00062703.jpg,train,0,,none,,,,,,,
+00070837.jpg,train,0,,none,,,,,,,
+00071803.jpg,train,0,,none,,,,,,,
+00087268.jpg,train,0,,none,,,,,,,
+00108429.jpg,train,0,,none,,,,,,,
+00109005.jpg,train,0,,none,,,,,,,
+00109197.jpg,train,0,,none,,,,,,,
+00026611.jpg,val,0,,none,,,,,,,objetos lejanos indistinguibles por baja calidad: no se cuentan como faltantes
+00094516.jpg,val,0,,none,,,,,,,
